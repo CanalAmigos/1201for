@@ -2939,6 +2939,8 @@ function Library:AddWindow(options)
 						Type = "Box",
 						Callback = callback,
 					}
+					local BoxTable = {}
+					setmetatable(BoxTable,{__index = Box})
 
 					Box.Frame = SelfModules.UI.Create("Frame", {
 						Name = name,
@@ -3041,8 +3043,16 @@ function Library:AddWindow(options)
 						extendBox(false)
 						pcall(task.spawn, Box.Callback, Box.Frame.Holder.TextBox.Holder.Box.Text)
 					end)
+					
+					BoxTable.updateText = function(txt,fire)
+						Box.Frame.Holder.TextBox.Holder.Box.Text = txt
+						if (txt == "" and options.fireonempty ~= true) or fire ~= true then
+							return
+						end
+						pcall(task.spawn, Box.Callback, txt)
+					end
 
-					return Box
+					return BoxTable
 				end
 
 				-- Bind
